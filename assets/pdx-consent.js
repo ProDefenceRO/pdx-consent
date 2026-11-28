@@ -107,9 +107,32 @@
     });
   }
 
+  /*
+   * La prima alegere, eticheta Google nu este încă încărcată, dar comenzile ei „config" sunt deja în coadă,
+   * înaintea actualizării de consimțământ. Mutăm actualizarea imediat după starea implicită, ca afișarea
+   * paginii pe care s-a dat acordul să fie măsurată cu acordul deja acordat.
+   */
+  function hoist() {
+    var dl = w.dataLayer, i, pos = 0, upd = null;
+    if (!dl || w.google_tag_manager || !Array.isArray(dl)) { return; }
+    /* Rămâne o singură actualizare, cea mai recentă; cele mai vechi (de exemplu un refuz anterior) ies din coadă. */
+    for (i = dl.length - 1; i >= 0; i--) {
+      if (dl[i] && dl[i][0] === 'consent' && dl[i][1] === 'update') {
+        if (!upd) { upd = dl[i]; }
+        dl.splice(i, 1);
+      }
+    }
+    if (!upd) { return; }
+    for (i = 0; i < dl.length; i++) {
+      if (dl[i] && dl[i][0] === 'consent' && dl[i][1] === 'default') { pos = i + 1; }
+    }
+    dl.splice(pos, 0, upd);
+  }
+
   function apply(c) {
     B.gtag('set', 'ads_data_redaction', !c.marketing);
     B.gtag('consent', 'update', B.mode(c));
+    hoist();
     wpConsent(c);
     activate(c);
     try { d.dispatchEvent(new CustomEvent('pdxc:consent', { detail: c })); } catch (e) {}
@@ -132,11 +155,12 @@
       }).catch(function () {});
     } catch (e) {}
     close();
+    /* Cookie-urile categoriilor neacceptate se șterg la fiecare alegere, inclusiv cele rămase de la o soluție anterioară. */
+    C.cats.forEach(function (k) { if (!o.c[k]) { clearCookies(k); } });
     if (revoked.length) {
       /* Retragere: ștergem cookie-urile categoriei și reîncărcăm, ca scripturile deja pornite să dispară. */
       B.gtag('consent', 'update', B.mode(o.c));
       wpConsent(o.c);
-      revoked.forEach(clearCookies);
       setTimeout(function () { location.reload(); }, 150);
       return;
     }

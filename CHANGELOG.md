@@ -1,5 +1,10 @@
 # Istoricul versiunilor
 
+## 0.3.1 (28.11.2026)
+
+- Afișarea paginii pe care vizitatorul își dă acordul este măsurată de Google cu acordul deja acordat (înainte pleca fără cookie-uri).
+- La refuz se șterg și cookie-urile de statistică și marketing rămase în browser de la o soluție anterioară de consimțământ.
+
 ## 0.3.0 (28.11.2026)
 
 - Înregistrarea opțională a instalării: domeniu și versiune, e-mail la alegere pentru alerte de securitate, retragere oricând. Nimic nu se trimite fără apăsarea butonului.
