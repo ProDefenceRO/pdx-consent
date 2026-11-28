@@ -1,0 +1,28 @@
+# La publicarea unui Release (eticheta vX.Y.Z), construiește pdx-consent.zip și îl atașează.
+# Arhiva conține dosarul pdx-consent/, exact cum îl așteaptă WordPress și actualizarea automată.
+name: release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pdx-consent
+      - name: Versiunea din plugin trebuie să fie cea din etichetă
+        run: |
+          v=$(grep -m1 -oP "define\( 'PDXC_VERSION', '\K[^']+" pdx-consent/pdx-consent.php)
+          h=$(grep -m1 -oP "^ \* Version:\s+\K\S+" pdx-consent/pdx-consent.php)
+          test "v$v" = "$GITHUB_REF_NAME" && test "$v" = "$h" || { echo "Versiune $v / antet $h, eticheta $GITHUB_REF_NAME"; exit 1; }
+      - name: Sintaxă PHP
+        run: find pdx-consent -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Arhivă
+        run: zip -r pdx-consent.zip pdx-consent -x 'pdx-consent/.git/*' 'pdx-consent/.github/*' 'pdx-consent/.gitignore'
+      - name: Atașează la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" pdx-consent.zip --clobber --repo "$GITHUB_REPOSITORY"
