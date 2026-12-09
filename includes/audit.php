@@ -119,6 +119,15 @@ function pdxc_rest_audit( WP_REST_Request $req ) {
 		}
 	}
 
+	// Cookie-uri găsite în browser fără acord și șterse la încărcarea paginii: informativ, nu este o scurgere.
+	$left = isset( $p['l'] ) && is_array( $p['l'] ) ? array_slice( $p['l'], 0, 20 ) : array();
+	foreach ( $left as $name ) {
+		$name = (string) $name;
+		if ( preg_match( '/^[\w.\-]{1,120}$/', $name ) && ! isset( $found[ 'cookie_no_consent|' . $name ] ) ) {
+			$found[ 'cookie_leftover|' . preg_replace( '/[0-9a-fA-F]{12,}/', '*', $name ) ] = 'low';
+		}
+	}
+
 	$site  = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 	$site  = 0 === strpos( $site, 'www.' ) ? substr( $site, 4 ) : $site;
 	$hosts = isset( $p['h'] ) && is_array( $p['h'] ) ? array_slice( $p['h'], 0, 40 ) : array();
@@ -190,7 +199,8 @@ function pdxc_audit_store( $found, $path ) {
 /** Tipurile de constatări: [ denumire, ce înseamnă și ce este de făcut ]. */
 function pdxc_audit_labels() {
 	return array(
-		'cookie_no_consent' => array( 'Cookie prezent fără consimțământ', 'Cookie-ul este declarat într-o categorie pe care vizitatorul nu a acceptat-o. Scriptul care îl setează nu este blocat: adăugați un șablon de blocare pentru el.' ),
+		'cookie_no_consent' => array( 'Cookie prezent fără consimțământ', 'Cookie-ul este declarat într-o categorie pe care vizitatorul nu a acceptat-o și era în browser la câteva secunde după încărcare, deși cele rămase din vizite anterioare sunt șterse la încărcare. Fie scriptul care îl setează nu este blocat (adăugați un șablon de blocare), fie cookie-ul nu poate fi șters din pagină (HttpOnly sau setat pe altă cale). Dacă pe aceeași pagină apare și „Terț contactat fără consimțământ", este o scurgere reală.' ),
+		'cookie_leftover'   => array( 'Cookie rămas dintr-o vizită anterioară, șters', 'Cookie-ul era în browser fără un acord valabil (acord expirat, versiune nouă a politicii sau o soluție de consimțământ folosită anterior) și a fost șters la încărcarea paginii, înainte de afișarea bannerului. Nu este nevoie de nicio acțiune.' ),
 		'cookie_undeclared' => array( 'Cookie nedeclarat', 'Cookie-ul nu apare în inventar. Identificați cine îl setează, apoi adăugați-l în inventar la categoria potrivită și, dacă nu este strict necesar, blocați sursa lui.' ),
 		'host_no_consent'   => array( 'Terț contactat fără consimțământ', 'Domeniul aparține unei categorii pe care vizitatorul nu a acceptat-o, dar browserul l-a contactat. De regulă resursa este încărcată altfel decât printr-un script sau cadru din pagină (imagine, font, script injectat).' ),
 		'host_undeclared'   => array( 'Terț nedeclarat, contactat fără consimțământ', 'Browserul a contactat un domeniu extern care nu apare nici în șabloanele de blocare, nici în lista terților permiși. Fie îl blocați (șablon nou), fie îl găzduiți local, fie îl treceți la terți permiși dacă este strict necesar.' ),
