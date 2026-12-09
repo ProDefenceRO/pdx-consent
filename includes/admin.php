@@ -275,7 +275,7 @@ function pdxc_admin_audit() {
 		}
 		printf(
 			'<tr><td>%s</td><td><strong>%s</strong><br><span class="description">%s</span></td><td><code>%s</code></td><td>%d</td><td>%s<br>%s</td><td><code>%s</code></td><td><a href="%s">Șterge</a></td></tr>',
-			'high' === $f['sev'] ? '<span style="color:#b32d2e;font-weight:600">ridicată</span>' : 'medie',
+			'high' === $f['sev'] ? '<span style="color:#b32d2e;font-weight:600">ridicată</span>' : ( 'low' === $f['sev'] ? 'informativă' : 'medie' ),
 			esc_html( $labels[ $type ][0] ),
 			esc_html( $labels[ $type ][1] ),
 			esc_html( $name ),
