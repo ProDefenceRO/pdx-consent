@@ -1,5 +1,11 @@
 # Istoricul versiunilor
 
+## 0.3.2 (09.12.2026)
+
+- Cookie-urile de preferințe, statistică și marketing găsite în browser fără un acord valabil sunt șterse la încărcarea paginii, înainte de afișarea bannerului (până acum se ștergeau abia la alegere).
+- Cookie-urile `cmplz_*` rămase de la Complianz sunt șterse la încărcare; lista se extinde cu filtrul `pdxc_legacy_cookies`.
+- Auditorul deosebește un cookie rămas și șters („informativă", fără alertă pe e-mail) de un cookie prezent fără consimțământ.
+
 ## 0.3.1 (28.11.2026)
 
 - Afișarea paginii pe care vizitatorul își dă acordul este măsurată de Google cu acordul deja acordat (înainte pleca fără cookie-uri).
