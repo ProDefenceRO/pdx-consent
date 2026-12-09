@@ -84,20 +84,7 @@
     });
   }
 
-  function clearCookies(cat) {
-    var names = d.cookie.split(';').map(function (x) { return x.split('=')[0].trim(); });
-    var host = location.hostname.split('.'), domains = [''], i;
-    for (i = 0; i < host.length - 1; i++) { domains.push('.' + host.slice(i).join('.')); }
-    (C.cookies[cat] || []).forEach(function (pat) {
-      names.forEach(function (n) {
-        var hit = pat.slice(-1) === '*' ? n.indexOf(pat.slice(0, -1)) === 0 : n === pat;
-        if (!hit) { return; }
-        domains.forEach(function (dm) {
-          d.cookie = n + '=; Max-Age=0; Path=/' + (dm ? '; Domain=' + dm : '');
-        });
-      });
-    });
-  }
+  function clearCookies(cat) { B.clear(C.cookies[cat] || []); }
 
   /* WP Consent API, dacă este instalat: Site Kit și alte pluginuri citesc alegerea de acolo. */
   function wpConsent(c) {
@@ -182,7 +169,7 @@
           fetch(C.auditUrl, {
             method: 'POST', keepalive: true, credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ h: hosts.slice(0, 40), p: location.pathname })
+            body: JSON.stringify({ h: hosts.slice(0, 40), p: location.pathname, l: (B.swept || []).slice(0, 20) })
           }).catch(function () {});
         } catch (e) {}
       }, 3500);
