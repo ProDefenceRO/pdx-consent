@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ProDefence Consent
  * Description:       Consimțământ pentru cookie-uri (GDPR / ePrivacy) fără servicii terțe: banner RO/EN, Google Consent Mode v2, blocarea scripturilor până la accept, jurnal local verificabil, auditor local pentru cookie-uri și terți nedeclarați, politica de cookie-uri generată din inventar.
- * Version:           0.3.1
+ * Version:           0.3.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ProDefence
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PDXC_VERSION', '0.3.1' );
+define( 'PDXC_VERSION', '0.3.2' );
 define( 'PDXC_DB_VERSION', '3' );
 define( 'PDXC_FILE', __FILE__ );
 define( 'PDXC_DIR', plugin_dir_path( __FILE__ ) );
@@ -186,6 +186,15 @@ function pdxc_patterns() {
 }
 
 /** Inventarul de cookie-uri, grupat pe categorii. */
+/**
+ * Cookie-uri lăsate în browser de soluții de consimțământ folosite anterior pe site. Nu mai au niciun rol
+ * și sunt șterse la încărcarea paginii. Lista se poate extinde cu filtrul `pdxc_legacy_cookies`.
+ */
+function pdxc_legacy_cookies() {
+	$list = apply_filters( 'pdxc_legacy_cookies', array( 'cmplz_*' ) );
+	return array_values( array_filter( array_map( 'strval', is_array( $list ) ? $list : array() ) ) );
+}
+
 function pdxc_cookies() {
 	$out = array_fill_keys( pdxc_cats(), array() );
 	foreach ( pdxc_parse_lines( pdxc_settings()['cookies'], 7 ) as $r ) {
