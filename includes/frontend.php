@@ -38,6 +38,7 @@ function pdxc_head() {
 		'colors'   => array( $s['bg'], $s['text'], $s['accent'], $s['accent2'] ),
 		'cats'     => array_slice( pdxc_cats(), 1 ),
 		'cookies'  => $cookies,
+		'legacy'   => pdxc_legacy_cookies(),
 		't'        => pdxc_texts( $lang ),
 	);
 	echo "\n<script data-pdxc-skip data-cfasync=\"false\">window.pdxcConfig=" . wp_json_encode( $cfg ) . ';' . file_get_contents( PDXC_DIR . 'assets/boot.js' ) . "</script>\n"; // phpcs:ignore
